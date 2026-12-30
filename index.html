@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="zh-Hans" style="--asset-scale:0.5;--loader-unit:calc(100dvh / 2562);--loader-gap:calc(var(--asset-scale) * 2600px)"><head><meta charset="utf-8"><script>
+      // 自動復元と旧入口のハッシュ移動が、頁を途中から開く原因だった。
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      // 横の中央寄せ（全頁）。窓が中身より広ければ中身は CSS で中央、狭ければ中央の部分が見えるようにする（入場時・窓幅の変更時・ブラウザ倍率の変更時）。
+      //   中身の中心＝文書の幅の半分。見ている中心の中身の中心からのずれ off を持ち、利用者が自分で横へ動かしたらその値に更新、窓の大きさが変わった時は off を保ったまま置き直す
+      let off = 0, lastResize = 0;
+      const D = document.documentElement;
+      const place = () => { const left = Math.round(D.scrollWidth / 2 + off - D.clientWidth / 2); scrollTo({ top: scrollY, left: Math.max(0, left), behavior: 'instant' }); };
+      const topOnEntry = () => {
+        if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+        off = 0;
+        scrollTo({ top: 0, left: Math.max(0, Math.round((D.scrollWidth - D.clientWidth) / 2)), behavior: 'instant' });
+      };
+      addEventListener('pageshow', () => { topOnEntry(); requestAnimationFrame(topOnEntry); });
+      // 区の中の遷移（ClientRouter）：文書が残るので pageshow は起きない。本体の差し替え直後（描画の前）と読み込みの後に同じことをする
+      document.addEventListener('astro:after-swap', topOnEntry);
+      document.addEventListener('astro:page-load', () => { topOnEntry(); requestAnimationFrame(topOnEntry); });
+      addEventListener('scroll', () => { if (Date.now() - lastResize > 150) off = scrollX + D.clientWidth / 2 - D.scrollWidth / 2; }, { passive: true });
+      addEventListener('resize', () => { lastResize = Date.now(); place(); requestAnimationFrame(place); });
+    </script><script>
+      // 区をまたぐ・第一层との通常の頁読み込みで前の画面（閉じた門）を残す：跨文書 View Transition の保持（CSS は下の @view-transition）。
+      // 門が閉じたまま着いた頁は、閉じた門の板が復号されるまで前の頁の最後の画面を残す。release() を Loader.astro の到着処理が呼ぶ。
+      // 呼ばれなくても 2.5 秒で放す。transition が無い（非対応ブラウザ・初回・戻る進む等）なら何もしない。区の中の遷移（ClientRouter）は同一文書なので pagereveal を起こさず、これは関わらない
+      (function () {
+        var vt = null, released = false;
+        var release = function () { released = true; if (vt) { try { vt.skipTransition(); } catch (e) {} vt = null; } };
+        window.__hyakkiVT = { release: release };
+        addEventListener('pagereveal', function (e) {
+          if (!e.viewTransition) return;
+          vt = e.viewTransition;
+          vt.ready.catch(function () {}); vt.updateCallbackDone.catch(function () {}); vt.finished.catch(function () {});   // 取り下げられた（非表示の文書・skipTransition）時の rejection を拾う
+          if (released) release(); else setTimeout(release, 2500);
+        });
+      })();
+    </script><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>百姬馆</title><meta name="description" content="百姬抄与百忌章所栖居的书馆。"><meta name="robots" content="noimageindex, noai, noimageai"><meta property="og:title" content="百姬馆"><meta property="og:description" content="百姬抄与百忌章所栖居的书馆。"><meta property="og:type" content="website"><meta property="og:site_name" content="百姬馆"><meta property="og:locale" content="zh_CN"><link rel="canonical" href="https://hyakkisho.github.io/"><meta property="og:url" content="https://hyakkisho.github.io/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" data-astro-transition-persist="gfont-noto"><link rel="stylesheet" href="/_astro/Base.JgxwH0I5.css"><style>.layer[data-astro-cid-nuczxo24],.group[data-astro-cid-nuczxo24]{opacity:var(--o,1);margin:0;position:absolute}.layer[data-astro-cid-nuczxo24]{pointer-events:none;user-select:none;-webkit-user-drag:none;max-width:none}.group[data-astro-cid-nuczxo24]{pointer-events:none}.entry[data-astro-cid-nuczxo24]{pointer-events:auto;font:inherit;cursor:pointer;background:0 0;border:0;padding:0;display:block}.entry[data-astro-cid-nuczxo24].soon{cursor:default}.entry[data-astro-cid-nuczxo24]:focus-visible{outline:1px solid var(--accent);outline-offset:.6cqi}:root{--light-x:10%;--light-y:-6%;--light-strength:1;--moon:color-mix(in srgb, var(--mist) 45%, var(--paper));--light-wash-alpha:calc(28% * var(--light-strength));--light-sink-alpha:calc(10% * var(--light-strength));--rim-dx:-.12cqi;--rim-dy:-.12cqi;--rim-blur:.1cqi;--rim-color:color-mix(in srgb, var(--moon) calc(55% * var(--light-strength)), transparent);--shadow-opacity:.16;--shadow-blur:.3cqi;--shadow-scale-y:-.2;--shadow-skew:38deg;--shadow-dx:.4cqi;--candle-halo:color-mix(in srgb, var(--flame) 55%, transparent);--candle-floor:color-mix(in srgb, var(--flame) 14%, transparent);--candle-size:5cqi;--candle-period:3.6s;--object-shadow-distance:.45cqi;--object-shadow-blur:.3cqi;--object-shadow-color:color-mix(in srgb, var(--sumi) 22%, transparent)}.scene-viewport[data-astro-cid-6pd3culm]{min-width:var(--scene-w);justify-content:center;align-items:flex-start;min-height:100%;display:flex}.scene[data-astro-cid-6pd3culm]{width:var(--scene-w);height:var(--scene-h);flex:none;position:relative;container-type:inline-size}.scene[data-astro-cid-6pd3culm][data-hit=alpha] .entry{pointer-events:none}.scene[data-astro-cid-6pd3culm][data-hit=alpha][data-pointer]{cursor:pointer}
+main[data-astro-cid-d3dbfs7z]{margin:0;padding:0}.sr-only[data-astro-cid-d3dbfs7z]{clip:rect(0 0 0 0);white-space:nowrap;width:1px;height:1px;position:absolute;overflow:hidden}
+.soon-label[data-astro-cid-plgbbfia]{z-index:10;background:color-mix(in srgb, var(--ground) 94%, transparent);border:1px solid var(--rule);color:var(--accent);font-family:var(--font-serif);letter-spacing:.2em;text-indent:.2em;white-space:nowrap;box-shadow:0 4px 14px var(--shadow);pointer-events:none;opacity:0;visibility:hidden;padding:3px 14px;font-size:14px;line-height:1.7;transition:opacity .25s,translate .25s,visibility 0s linear .25s;position:absolute;top:50%;left:50%;translate:-50% calc(4px - 50%)}[data-soon][data-soon-open]>.soon-label[data-astro-cid-plgbbfia]{opacity:1;visibility:visible;transition:opacity .25s,translate .25s,visibility;translate:-50% -50%}@media (prefers-reduced-motion:reduce){.soon-label[data-astro-cid-plgbbfia],[data-soon][data-soon-open]>.soon-label[data-astro-cid-plgbbfia]{transition:none;translate:-50% -50%}}
+</style></head><body><div data-astro-transition-persist="yunwu" class="yunwu" aria-hidden="true"><div class="cloud-layer cl-far" style="z-index:-2"><div class="cl-belt" style="width:14400px;opacity:0.9;animation-duration:960s;animation-delay:-310s"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:200px;top:70px"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:1400px;top:300px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:2600px;top:150px"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:3800px;top:420px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:900px;top:800px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:2100px;top:1100px"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:3300px;top:1450px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:500px;top:1650px"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:5000px;top:70px"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:6200px;top:300px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:7400px;top:150px"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:8600px;top:420px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:5700px;top:800px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:6900px;top:1100px"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:8100px;top:1450px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:5300px;top:1650px"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:9800px;top:70px"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:11000px;top:300px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:12200px;top:150px"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:13400px;top:420px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:10500px;top:800px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:11700px;top:1100px"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:12900px;top:1450px;transform:scaleX(-1)"><img src="/bg/cloud-far.webp" alt="" width="698" height="103" decoding="async" style="left:10100px;top:1650px"></div></div><div class="cloud-layer cl-back" style="z-index:-1"><div class="cl-belt" style="width:14400px;opacity:0.9;animation-duration:400s;animation-delay:-150s"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:100px;top:330px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:1300px;top:90px;transform:scaleX(-1)"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:2500px;top:480px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:3700px;top:220px;transform:scaleX(-1)"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:700px;top:780px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:1900px;top:1150px;transform:scaleX(-1)"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:3100px;top:1500px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:4300px;top:1750px;transform:scaleX(-1)"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:4900px;top:330px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:6100px;top:90px;transform:scaleX(-1)"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:7300px;top:480px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:8500px;top:220px;transform:scaleX(-1)"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:5500px;top:780px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:6700px;top:1150px;transform:scaleX(-1)"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:7900px;top:1500px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:9100px;top:1750px;transform:scaleX(-1)"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:9700px;top:330px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:10900px;top:90px;transform:scaleX(-1)"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:12100px;top:480px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:13300px;top:220px;transform:scaleX(-1)"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:10300px;top:780px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:11500px;top:1150px;transform:scaleX(-1)"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:12700px;top:1500px"><img src="/bg/cloud-back.webp" alt="" width="960" height="131" decoding="async" style="left:13900px;top:1750px;transform:scaleX(-1)"></div></div><div class="cloud-layer cl-near" style="z-index:8"><div class="cl-belt" style="width:14400px;opacity:0.75;animation-duration:200s;animation-delay:-60s"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:300px;top:150px"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:1900px;top:400px;transform:scaleX(-1)"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:3500px;top:40px"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:1100px;top:820px;transform:scaleX(-1)"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:2700px;top:1200px"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:4100px;top:1600px;transform:scaleX(-1)"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:5100px;top:150px"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:6700px;top:400px;transform:scaleX(-1)"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:8300px;top:40px"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:5900px;top:820px;transform:scaleX(-1)"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:7500px;top:1200px"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:8900px;top:1600px;transform:scaleX(-1)"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:9900px;top:150px"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:11500px;top:400px;transform:scaleX(-1)"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:13100px;top:40px"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:10700px;top:820px;transform:scaleX(-1)"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:12300px;top:1200px"><img src="/bg/cloud-near.webp" alt="" width="1369" height="338" decoding="async" style="left:13700px;top:1600px;transform:scaleX(-1)"></div></div><div class="cloud-layer cl-front" style="z-index:20"><div class="cl-belt" style="width:14400px;opacity:0.7;animation-duration:120s;animation-delay:-20s"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:500px;top:40px"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:2900px;top:240px;transform:scaleX(-1)"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:1500px;top:900px"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:3900px;top:1350px;transform:scaleX(-1)"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:5300px;top:40px"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:7700px;top:240px;transform:scaleX(-1)"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:6300px;top:900px"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:8700px;top:1350px;transform:scaleX(-1)"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:10100px;top:40px"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:12500px;top:240px;transform:scaleX(-1)"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:11100px;top:900px"><img src="/bg/cloud-front.webp" alt="" width="1954.5" height="502" decoding="async" style="left:13500px;top:1350px;transform:scaleX(-1)"></div></div></div><div data-astro-transition-persist="loader" class="loader" style="--loader-close:600ms;--loader-close-ease:ease-in-out;--loader-open:750ms;--loader-open-ease:ease-out;--loader-reduced:200ms" aria-hidden="true"><div class="loader-veil"></div></div><script>(function(){const cfg = {"routes":[["/world/","world"]],"zones":[{"id":"world","prefix":"/world/"}],"skins":{"world":{"left":"/loader/world-left.webp","right":"/loader/world-right.webp","width":2048,"height":2562}},"timing":{"closeMs":600,"closeEase":"ease-in-out","holdMs":150,"openMs":750,"openEase":"ease-out","reducedMs":200}};
+
+(function () {
+  var KEY = 'hyakki:loader';
+  var root = document.documentElement;
+  var T = cfg.timing;
+  var mq = matchMedia('(prefers-reduced-motion: reduce)');   // 変わったら次の遷移から従う
+  var typeFor = function (path) {
+    for (var i = 0; i < cfg.routes.length; i++) if (path.indexOf(cfg.routes[i][0]) === 0) return cfg.routes[i][1];
+    return null;
+  };
+  var zoneFor = function (path) {
+    for (var i = 0; i < cfg.zones.length; i++) if (path.indexOf(cfg.zones[i].prefix) === 0) return cfg.zones[i].id;
+    return null;
+  };
+  // ClientRouter は区の中の頁にだけある。遷移の途中で <body> ごと入れ替わっても、板（.loader）は transition:persist で同じ要素が残る
+  var box = function () { return document.querySelector('.loader'); };
+  var routerOn = function () { return !!document.querySelector('meta[name="astro-view-transitions-enabled"]'); };
+  var state = function () { return root.getAttribute('data-loader'); };
+  var set = function (s) { if (s) root.setAttribute('data-loader', s); else root.removeAttribute('data-loader'); };
+  var doorType = function () { var d = box().querySelector('.loader-door'); return d && d.getAttribute('data-type'); };
+  var clearDoors = function () { box().querySelectorAll('.loader-door').forEach(function (d) { d.remove(); }); };
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  // 門は窓の上端から下端までいっぱい（高さ 100dvh）。幅は板の縦横比で追従する（唯一の窓依存の例外。--loader-unit は <html> に Base.astro が置く）。
+  // 半画面を必ず覆う枚数の左右一組を平敷きする（枚数だけ窓から数える）
+  var doors = function (type) {
+    var s = cfg.skins[type];
+    if (!s) return;
+    var b = box();
+    clearDoors();
+    var panelWidth = innerHeight * s.width / s.height;
+    var count = Math.ceil(innerWidth / 2 / panelWidth) + 1;
+    ['left', 'right'].forEach(function (side) {
+      var strip = document.createElement('div');
+      strip.className = 'loader-door ' + side;
+      strip.setAttribute('data-type', type);
+      for (var i = 0; i < count; i++) {
+        var img = document.createElement('img');
+        // 中央は正本の左右。外側は反対の板と交互にし、同じ外縁同士を接ぐ。
+        img.src = s[i % 2 === 0 ? side : (side === 'left' ? 'right' : 'left')];
+        img.alt = '';
+        img.width = s.width;
+        img.height = s.height;
+        img.style.height = '100dvh';
+        img.style.width = 'calc(var(--loader-unit) * ' + s.width + ')';
+        strip.appendChild(img);
+      }
+      b.appendChild(strip);
+    });
+  };
+  addEventListener('resize', function () { var t0 = doorType(); if (t0) doors(t0); });
+
+  // 型を持つ頁では開いた門が両側に残る（型の無い頁では門を持たない）
+  if (typeFor(location.pathname)) doors(typeFor(location.pathname));
+
+  // ── 閉じた門を、読み込みが済んでから開く（通常の頁読み込みで着いた時も、区の中の遷移で着いた時も同じ） ──
+  var epoch = 0;          // 新しい遷移が始まったら進める。古い開く処理の残りのタイマーはこれで無効になる
+  var closedAt = 0;       // 門が閉じ終えた時刻（閉じたままの最短の起点）
+  var dec = function (list) { return Promise.all(list.map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; })); };
+  // この頁の画像がすべて読み込まれた後（初回は window の load、区の中の遷移では差し替えた本体の画像。loading=lazy は window の load と同じく待たない）
+  var whenLoaded = function () {
+    var waits = [];
+    if (document.readyState !== 'complete') waits.push(new Promise(function (r) { addEventListener('load', r, { once: true }); }));
+    [].slice.call(document.images).forEach(function (im) {
+      if (!im.complete && im.loading !== 'lazy') waits.push(new Promise(function (r) { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); }));
+    });
+    return Promise.all(waits);
+  };
+  var settle = function () {
+    var my = ++epoch;
+    // 開く前に、シーンの大きな素材と門の板の復号を待つ（上限 2 秒）。放置後の最初の操作で復号が遅れ、門が開いた時に地の白が見えるのを防ぐ（#553）
+    whenLoaded().then(function () {
+      if (my !== epoch) return;
+      var imgs = [].slice.call(document.querySelectorAll('img.layer, .loader-door img'));
+      return Promise.race([dec(imgs), wait(2000)]);
+    }).then(function () {
+      if (my !== epoch) return;
+      setTimeout(function () {
+        if (my !== epoch) return;
+        var reduced = mq.matches;
+        set(reduced ? 'unveiling' : 'opening');
+        setTimeout(function () {
+          if (my !== epoch) return;
+          set(null);
+          // 開いた後：この頁の型の門だけを両側に残す（型が無ければ外す）
+          var want = typeFor(location.pathname);
+          if (want) { if (doorType() !== want) doors(want); } else clearDoors();
+        }, reduced ? T.reducedMs : T.openMs);
+      }, Math.max(0, T.holdMs - (Date.now() - closedAt)));
+    });
+  };
+
+  // ── 到着（通常の頁読み込み）：前の頁で閉じた門を、閉じたまま組んで開く ──
+  // 閉じた門の板が復号されるまで、前の頁の最後の画面（閉じた門）を残す（跨文書 View Transition。Base.astro の <head> が保持し、ここで放す）。
+  // これで「底色だけの門」「白い一瞬」が画面に出ない。上限 2 秒で放す
+  var vt = window.__hyakkiVT || { release: function () {} };
+  var flag = null;
+  try { flag = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (e) {}
+  if (flag && Date.now() - flag.t < 10000) {
+    if (!mq.matches && doorType() !== flag.type) doors(flag.type);
+    set(mq.matches ? 'veiled' : 'closed');
+    closedAt = flag.t;
+    Promise.race([dec([].slice.call(document.querySelectorAll('.loader-door img'))), wait(2000)]).then(function () { vt.release(); });
+    settle();
+  } else vt.release();   // 門のフラグが無い移動（直リンク・戻る・進む・再読み込み等）は前の画面を残さない
+
+  // ── 区の中の遷移：門（幕）を閉じ始める。取り寄せと並行して閉じ、閉じ終えたら解決する。すでに閉じつつある・閉じていれば同じものを返す ──
+  var closing = null;
+  var beginClose = function (type) {
+    var st = state();
+    if (closing && (st === 'closing' || st === 'veiling' || st === 'closed' || st === 'veiled')) return closing;
+    var my = ++epoch;
+    var closed;
+    if (mq.matches) {
+      set('veiling');
+      closed = wait(T.reducedMs).then(function () { if (my === epoch) set('veiled'); });
+    } else {
+      if (doorType() !== type) doors(type);
+      box().getBoundingClientRect(); // 開いた位置を確定させてから閉じる
+      set('closing');
+      closed = wait(T.closeMs).then(function () { if (my === epoch) set('closed'); });
+    }
+    closing = closed.then(function () { closedAt = Date.now(); });
+    return closing;
+  };
+
+  // ── 出発（クリック）：サイト内の頁へのリンク ──
+  // 区の中は ClientRouter に任せる（取り寄せと差し替えは Astro。門だけここで、押した瞬間に閉じ始める。音の側がクリック音を鳴らすか決める時に、もう閉じ始めている）。
+  // それ以外（区をまたぐ・第一层との間・区に属さない頁）は、門を閉じてから通常の頁読み込み
+  var busy = false;
+  document.addEventListener('click', function (e) {
+    if (busy || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
+    var type = typeFor(url.pathname) || typeFor(location.pathname);
+    var here = zoneFor(location.pathname), there = zoneFor(url.pathname);
+    if (here && here === there && routerOn() && !a.hasAttribute('data-astro-reload')) {
+      if (type) beginClose(type);   // 型の無い区は門も幕も無しで差し替える
+      return;
+    }
+    e.preventDefault();   // ClientRouter（区に属する頁にある）が奪わないよう、通常の読み込みは自分で行う
+    if (!type) { location.href = url.href; return; }
+    busy = true;
+    var go = function () {
+      try { sessionStorage.setItem(KEY, JSON.stringify({ type: type, t: Date.now() })); } catch (err) {}
+      location.href = url.href;
+    };
+    if (mq.matches) { set('veiling'); setTimeout(go, T.reducedMs); return; }
+    doors(type);
+    box().getBoundingClientRect(); // 開いた位置を確定させてから閉じる
+    set('closing');
+    setTimeout(function () { set('closed'); go(); }, T.closeMs);
+  }, true);
+
+  // ── 区の中の遷移（ClientRouter のイベント）：閉じる（押した時に始まっていなければここで）→ 取り寄せと並行 → 閉じたまま差し替え → 開く ──
+  document.addEventListener('astro:before-preparation', function (e) {
+    if (e.navigationType === 'traverse') return;   // 戻る・進むは従来どおり門を使わない
+    var type = typeFor(e.to.pathname) || typeFor(e.from.pathname);
+    if (!type) return;                              // 型の無い区は門も幕も無しで差し替える
+    var closed = beginClose(type);
+    var fetchPage = e.loader;
+    e.loader = function () {
+      return Promise.all([fetchPage(), closed]).then(function () {
+        // 取り寄せられず通常の頁読み込みに切り替わる時は、次の頁が閉じた門で着く
+        if (e.defaultPrevented && !e.signal.aborted) { try { sessionStorage.setItem(KEY, JSON.stringify({ type: type, t: closedAt })); } catch (err) {} }
+      });
+    };
+  });
+  // 差し替えで <html> の属性は新しい頁のものに置き換わる。門の状態は新しい文書へ引き継ぐ
+  document.addEventListener('astro:before-swap', function (e) {
+    var st = state();
+    if (st) e.newDocument.documentElement.setAttribute('data-loader', st);
+  });
+  document.addEventListener('astro:after-swap', function () {
+    var st = state();
+    if (st === 'closing' || st === 'veiling') { set(mq.matches ? 'veiled' : 'closed'); closedAt = Date.now(); st = state(); }   // 閉じ切る前に戻る・進むで割り込まれた時
+    if (st === 'closed' || st === 'veiled') settle();
+  });
+
+  // 戻る・進むで閉じたままの頁が復元されたら開いておく
+  addEventListener('pageshow', function (e) { if (e.persisted) { busy = false; epoch++; set(null); } });
+})();
+})();</script><main data-astro-cid-d3dbfs7z><h1 class="sr-only" data-astro-cid-d3dbfs7z>百姬馆へようこそ——欢迎光临百姬馆</h1><div class="scene-viewport" style="--scene-w: 1200px; --scene-h: 1395.2px;" data-astro-cid-6pd3culm><div class="scene" role="group" aria-label="百姬馆入口" data-hit="box" data-scene="entrance" data-astro-cid-6pd3culm><div class="group" style="left:4.2000%;top:0.0000%;width:89.9333%;height:43.0046%;--o:1;" data-group="背景" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/e3b19c2059@half.webp" srcset="/scenes/entrance/e3b19c2059@half.webp 1349w, /scenes/entrance/e3b19c2059.webp 2698w" sizes="1080px" width="2698" height="1500" alt="" decoding="async" style="left:0.0000%;top:0.0000%;width:100.0000%;height:100.0000%;--o:1;" data-layer="图层 1" data-astro-cid-nuczxo24></div><div class="group" style="left:14.7000%;top:79.7018%;width:72.4000%;height:20.2982%;--o:1;" data-group="底图" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/9977997f44@half.webp" srcset="/scenes/entrance/9977997f44@half.webp 1086w, /scenes/entrance/9977997f44.webp 2172w" sizes="869px" width="2172" height="708" alt="" decoding="async" style="left:0.0000%;top:0.0000%;width:100.0000%;height:100.0000%;--o:1;" data-layer="图层 3" data-astro-cid-nuczxo24></div><div class="group" style="left:14.7000%;top:19.0367%;width:68.9333%;height:30.1032%;--o:1;" data-group="百姬馆" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/e801eb0ede@half.webp" srcset="/scenes/entrance/e801eb0ede@half.webp 1034w, /scenes/entrance/e801eb0ede.webp 2068w" sizes="828px" width="2068" height="1050" alt="" decoding="async" style="left:0.0000%;top:0.0000%;width:100.0000%;height:100.0000%;--o:1;" data-layer="书馆" data-astro-cid-nuczxo24><img class="layer" src="/assets/chao@half.webp" srcset="/assets/chao@half.webp 421w, /assets/chao.webp 842w" sizes="149px" width="842" height="564" alt="" decoding="async" style="left:47.5822%;top:35.8095%;width:17.9884%;height:23.6191%;--o:1;--fx-amp:0.25cqi;--fx-half-period:3s;" data-layer="百姬抄" data-fx="float" data-astro-cid-nuczxo24></div><div class="group" style="left:0.0000%;top:0.0000%;width:100.0000%;height:43.0046%;--o:1;" data-group="前景" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/1b8f417ad3@half.webp" srcset="/scenes/entrance/1b8f417ad3@half.webp 479w, /scenes/entrance/1b8f417ad3.webp 957w" sizes="383px" width="957" height="1487" alt="" decoding="async" style="left:0.0000%;top:0.0000%;width:31.9000%;height:99.1333%;--o:0.702;--fx-edge-shift:calc(-1 * (var(--fx-edge-gap) + 0cqi));" data-layer="前景-左" data-fx="edge-anchor" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/ecd345dbb9@half.webp" srcset="/scenes/entrance/ecd345dbb9@half.webp 636w, /scenes/entrance/ecd345dbb9.webp 1272w" sizes="509px" width="1272" height="1500" alt="" decoding="async" style="left:57.6000%;top:0.0000%;width:42.4000%;height:100.0000%;--o:0.702;--fx-edge-shift:calc(var(--fx-edge-gap) + 0cqi);" data-layer="前景-右" data-fx="edge-anchor" data-astro-cid-nuczxo24></div><div class="group" style="left:18.3667%;top:51.1468%;width:67.4000%;height:25.3154%;--o:1;" data-group="入口" data-astro-cid-nuczxo24><a class="group entry" href="/world/" aria-label="百姬馆世界观" style="left:0.0000%;top:0.0000%;width:28.8823%;height:100.0000%;--o:1;" data-group="入口-世界观" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/aecfe6a56e@half.webp" srcset="/scenes/entrance/aecfe6a56e@half.webp 292w, /scenes/entrance/aecfe6a56e.webp 584w" sizes="234px" width="584" height="883" alt="" decoding="async" style="left:0.0000%;top:0.0000%;width:100.0000%;height:100.0000%;--o:1;" data-layer="入口-左" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/46ee6c3d89@half.webp" srcset="/scenes/entrance/46ee6c3d89@half.webp 30w, /scenes/entrance/46ee6c3d89.webp 60w" sizes="24px" width="60" height="142" alt="" decoding="async" style="left:31.3356%;top:48.3579%;width:10.2740%;height:16.0815%;--o:1;" data-layer="百姬馆1" data-fx="glow-on-hover" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/9660f3de84@half.webp" srcset="/scenes/entrance/9660f3de84@half.webp 97w, /scenes/entrance/9660f3de84.webp 193w" sizes="78px" width="193" height="416" alt="" decoding="async" style="left:33.5614%;top:40.2036%;width:33.0477%;height:47.1120%;--o:1;" data-layer="世界观" data-fx="glow-on-hover" data-astro-cid-nuczxo24></a><button type="button" class="group entry soon" aria-label="百姬馆于人世（入口未开通）" data-soon style="left:37.1908%;top:0.0000%;width:28.8823%;height:100.0000%;--o:1;" data-group="入口-于人世" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/efd6807361@half.webp" srcset="/scenes/entrance/efd6807361@half.webp 292w, /scenes/entrance/efd6807361.webp 584w" sizes="234px" width="584" height="883" alt="" decoding="async" style="left:0.0000%;top:0.0000%;width:100.0000%;height:100.0000%;--o:1;" data-layer="入口-中" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/e4cb7053a3@half.webp" srcset="/scenes/entrance/e4cb7053a3@half.webp 30w, /scenes/entrance/e4cb7053a3.webp 60w" sizes="24px" width="60" height="142" alt="" decoding="async" style="left:31.6782%;top:52.2081%;width:10.2740%;height:16.0815%;--o:1;" data-layer="百姬馆2" data-fx="glow-on-hover" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/f5abc150ba@half.webp" srcset="/scenes/entrance/f5abc150ba@half.webp 102w, /scenes/entrance/f5abc150ba.webp 203w" sizes="82px" width="203" height="409" alt="" decoding="async" style="left:32.7056%;top:39.9772%;width:34.7604%;height:46.3192%;--o:1;" data-layer="于人世" data-fx="glow-on-hover" data-astro-cid-nuczxo24><span class="soon-label" aria-hidden="true" data-astro-cid-plgbbfia>入口未开通</span><script type="module">var e=new WeakMap;document.addEventListener(`click`,t=>{let n=t.target?.closest(`[data-soon]`);n&&(t.preventDefault(),document.querySelectorAll(`[data-soon-open]`).forEach(e=>{e!==n&&e.removeAttribute(`data-soon-open`)}),n.setAttribute(`data-soon-open`,``),clearTimeout(e.get(n)),e.set(n,window.setTimeout(()=>n.removeAttribute(`data-soon-open`),2600)))});</script></button><button type="button" class="group entry soon" aria-label="百姬馆寻踪迹（入口未开通）" data-soon style="left:71.1177%;top:0.0000%;width:28.8823%;height:100.0000%;--o:1;" data-group="入口-寻踪迹" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/f9bca85bed@half.webp" srcset="/scenes/entrance/f9bca85bed@half.webp 292w, /scenes/entrance/f9bca85bed.webp 584w" sizes="234px" width="584" height="883" alt="" decoding="async" style="left:0.0000%;top:0.0000%;width:100.0000%;height:100.0000%;--o:1;" data-layer="入口-右" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/e33d9c0bec@half.webp" srcset="/scenes/entrance/e33d9c0bec@half.webp 30w, /scenes/entrance/e33d9c0bec.webp 60w" sizes="24px" width="60" height="142" alt="" decoding="async" style="left:29.4518%;top:72.5934%;width:10.2740%;height:16.0815%;--o:1;" data-layer="百姬馆2 副本" data-fx="glow-on-hover" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/b59aec9e15@half.webp" srcset="/scenes/entrance/b59aec9e15@half.webp 102w, /scenes/entrance/b59aec9e15.webp 203w" sizes="82px" width="203" height="408" alt="" decoding="async" style="left:32.5340%;top:39.9772%;width:34.7604%;height:46.2059%;--o:1;" data-layer="寻踪迹" data-fx="glow-on-hover" data-astro-cid-nuczxo24><span class="soon-label" aria-hidden="true" data-astro-cid-plgbbfia>入口未开通</span></button></div><div class="group" style="left:38.4000%;top:1.5482%;width:25.0333%;height:15.5103%;--o:1;--fx-duration:1.2s;--fx-stagger:0.17s;--fx-delay:0.3s;" data-group="欢迎光临百姬馆" data-fx="reveal" data-fx-once="session" data-fx-key="entrance/欢迎光临百姬馆" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/09224f9f09@half.webp" srcset="/scenes/entrance/09224f9f09@half.webp 115w, /scenes/entrance/09224f9f09.webp 229w" sizes="92px" width="229" height="248" alt="" decoding="async" style="left:0.0000%;top:11.8296%;width:30.4926%;height:45.8412%;--o:1;--fx-i:0;" data-layer="图层 4" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/533de78f5e@half.webp" srcset="/scenes/entrance/533de78f5e@half.webp 93w, /scenes/entrance/533de78f5e.webp 185w" sizes="75px" width="185" height="314" alt="" decoding="async" style="left:25.8324%;top:0.0000%;width:24.6340%;height:58.0408%;--o:1;--fx-i:1;" data-layer="图层 5" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/31513992c6@half.webp" srcset="/scenes/entrance/31513992c6@half.webp 32w, /scenes/entrance/31513992c6.webp 63w" sizes="26px" width="63" height="108" alt="" decoding="async" style="left:46.2053%;top:34.7505%;width:8.3888%;height:19.9629%;--o:1;--fx-i:2;" data-layer="图层 6" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/62e1f401b7@half.webp" srcset="/scenes/entrance/62e1f401b7@half.webp 104w, /scenes/entrance/62e1f401b7.webp 208w" sizes="84px" width="208" height="302" alt="" decoding="async" style="left:51.6644%;top:2.2179%;width:27.6963%;height:55.8229%;--o:1;--fx-i:3;" data-layer="图层 7" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/95495eedc8@half.webp" srcset="/scenes/entrance/95495eedc8@half.webp 86w, /scenes/entrance/95495eedc8.webp 171w" sizes="69px" width="171" height="126" alt="" decoding="async" style="left:77.2303%;top:18.4838%;width:22.7697%;height:23.2903%;--o:1;--fx-i:4;" data-layer="图层 8" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/3d5123fd85@half.webp" srcset="/scenes/entrance/3d5123fd85@half.webp 84w, /scenes/entrance/3d5123fd85.webp 168w" sizes="68px" width="168" height="245" alt="" decoding="async" style="left:19.3075%;top:54.7133%;width:22.3702%;height:45.2867%;--o:1;--fx-i:5;" data-layer="图层 9" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/139e08e290@half.webp" srcset="/scenes/entrance/139e08e290@half.webp 43w, /scenes/entrance/139e08e290.webp 85w" sizes="34px" width="85" height="196" alt="" decoding="async" style="left:35.9521%;top:46.9501%;width:11.3181%;height:36.2295%;--o:1;--fx-i:6;" data-layer="图层 10" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/85cb428463@half.webp" srcset="/scenes/entrance/85cb428463@half.webp 62w, /scenes/entrance/85cb428463.webp 123w" sizes="50px" width="123" height="131" alt="" decoding="async" style="left:47.6697%;top:65.2495%;width:16.3782%;height:24.2142%;--o:1;--fx-i:7;" data-layer="图层 11" data-astro-cid-nuczxo24><img class="layer" src="/scenes/entrance/4f07b36387@half.webp" srcset="/scenes/entrance/4f07b36387@half.webp 118w, /scenes/entrance/4f07b36387.webp 235w" sizes="94px" width="235" height="230" alt="" decoding="async" style="left:55.7925%;top:56.1923%;width:31.2915%;height:42.5137%;--o:1;--fx-i:8;" data-layer="图层 12" data-astro-cid-nuczxo24></div></div></div><script data-astro-rerun>
+    // ブラウザのセッション中は初回だけ登場する。描画直後に同期で判定する（要素に data-fx-skip を付けると登場アニメが外れる）。
+    // 区の中の遷移では本体ごと差し替わるので、着いた頁でもこれを走らせ直す（data-astro-rerun）。印は sessionStorage に残るので、区内で戻っても二度は出ない
+    (function () {
+      document.querySelectorAll('[data-fx-once="session"]:not([data-fx-checked])').forEach(function (el) {
+        el.setAttribute('data-fx-checked', '');
+        var key = 'hyakki:fx:' + el.getAttribute('data-fx-key');
+        try {
+          if (sessionStorage.getItem(key)) el.setAttribute('data-fx-skip', '');
+          else sessionStorage.setItem(key, '1');
+        } catch (e) { /* 使えなければ再生する */ }
+      });
+    })();
+  </script><script type="module" src="/_astro/Scene.astro_astro_type_script_index_0_lang.Dk66-3ZU.js"></script></main><div class="site-foot"><a class="sf" href="/terms/" data-terms-open aria-haspopup="dialog" aria-controls="terms-note" aria-expanded="false" aria-label="使用规约" data-fx="glow-on-hover lift-on-hover" style="width:210px;height:92px"><img class="sf-plate" src="/terms/icon-plate@half.webp" srcset="/terms/icon-plate@half.webp 157w, /terms/icon-plate.webp 313w" sizes="156.5px" width="157" height="49" alt="" decoding="async" draggable="false" style="left:48px;top:39px;width:156.5px;height:49px"><img class="sf-chara" src="/terms/icon-chara@half.webp" srcset="/terms/icon-chara@half.webp 78w, /terms/icon-chara.webp 155w" sizes="77.5px" width="78" height="78" alt="" decoding="async" draggable="false" style="left:9px;top:5px;width:77.5px;height:77.5px"><span class="sf-label" aria-hidden="true" style="left:100px;top:57px;font-size:12.5px">使用规约</span></a></div><div class="terms-note" id="terms-note" role="dialog" aria-modal="true" aria-labelledby="terms-note-title" tabindex="-1" hidden><div class="tn-pad"><div class="tn-paper" style="width:700px;--mid-w:669px;--mid-h:132px"><img class="tn-top" src="/terms/paper-top@half.webp" srcset="/terms/paper-top@half.webp 683w, /terms/paper-top.webp 1366w" sizes="683px" width="683" height="188" alt="" loading="lazy" decoding="async" draggable="false"><h2 class="tn-title" id="terms-note-title" style="left:83px;top:160px">使用规约</h2><div class="tn-mid" style="margin-left:12.5px;width:669px;background-image:url(/terms/paper-mid.webp);background-size:669px 132px"><div class="tn-in" style="padding-left:71px;padding-right:72.5px"><p class="tn-lead"><span>欢迎光临百姬馆。</span><span>这是一个放置私人创作内容的主页。</span><span>本站「百姬馆」的文字、图像、声音、设定及其编排，著作权归「百姬抄」所有。</span></p><section class="tn-sec"><h3>【许可事项】</h3><div class="tn-text" style="margin-left:5.5px"><p>所有内容允许适度引用与介绍，引用时请写明出处（百姬馆　https://hyakkisho.github.io）。</p><p>欢迎以本站内容进行二次创作，发布时请注明角色出自百姬馆。</p><p>以AI绘制的服设（部分外观）允许进行AI二次创作，发布时请注明「AI生成」。</p></div></section><section class="tn-sec"><h3>【禁止事项】</h3><div class="tn-text" style="margin-left:5.5px"><p>禁止二次发布或大量转载。包括改换形式后再发布、打包后再发布、单独提取本站的图像与声音素材后再发布等。</p><p>禁止将本站内容用于人工智能的学习、训练或微调，或以程序批量收集。</p><p>禁止将本站内容冒充为自己或他人的作品。</p><p>禁止在二次创作中直接取用本站的图像、声音加工后再发布。</p><p>禁止将本站内容或二次创作的作品用于销售、营利等任何商业用途。</p><p>禁止在转载或二次创作中，作出让人误以为是官方作品的表述。</p><p>禁止在提及百姬馆及相关内容时，涉及政治、宗教或违法的话题。</p><p>禁止在二次创作中加入暴力、诽谤中伤、歧视等贬损角色的内容。</p><p>禁止对角色的性格作出严重违背原设的改动（OOC）。</p><p>禁止在二次创作中加入性相关的表现，包括十八禁（R-18）作品。</p><p>禁止对允许范围外的外观进行AI二次创作。</p><p class="tn-note">违反上述各项者，可能被请求撤下作品并追究法律责任。</p></div></section><section class="tn-sec"><h3>【联系管理员】</h3><div class="tn-text" style="margin-left:5.5px"><p>邮箱：<a href="mailto:hyakkisho@gmail.com" data-terms-link rel="noopener">hyakkisho@gmail.com</a></p><p>哔哩哔哩：百姬抄（<a href="https://space.bilibili.com/3494368858081709" data-terms-link rel="noopener" target="_blank">https://space.bilibili.com/3494368858081709</a>）</p></div></section></div></div><div class="tn-bottom" style="margin-left:12.5px;width:669px;height:135px"><img src="/terms/paper-bottom@half.webp" srcset="/terms/paper-bottom@half.webp 669w, /terms/paper-bottom.webp 1338w" sizes="669px" width="669" height="135" alt="" loading="lazy" decoding="async" draggable="false"><p class="tn-date" style="right:42.5px;top:22.5px">二零二六年十二月三十一日　更新</p></div></div></div></div><script type="module" src="/_astro/TermsNote.astro_astro_type_script_index_0_lang.xb2ew1J-.js"></script><button data-astro-transition-persist="sound-toggle" type="button" class="sound-toggle"></button><script type="module" src="/_astro/Sound.astro_astro_type_script_index_0_lang.nkaIuZIn.js"></script><script type="module">var e=`https://hyakkisho.github.io`,t=t=>t?`—— 出典：百姫ノ館 ${e}`:`—— 来源：百姬馆 ${e}`,n=e=>e.replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`),r=window;r.__hyakkiCopyCredit||(r.__hyakkiCopyCredit=!0,document.addEventListener(`copy`,r=>{let i=document.getSelection();if(!i||i.isCollapsed||!r.clipboardData)return;let a=document.activeElement;if(a instanceof HTMLInputElement||a instanceof HTMLTextAreaElement||a?.isContentEditable)return;let o=i.toString();if([...o.trim()].length<20)return;let s=t(document.documentElement.lang.toLowerCase().startsWith(`ja`)),c=document.createElement(`div`);for(let e=0;e<i.rangeCount;e++)c.appendChild(i.getRangeAt(e).cloneContents());let l=document.createElement(`p`);l.innerHTML=`${n(s.replace(e,``))}<a href="${e}">${e}</a>`,c.appendChild(l),r.clipboardData.setData(`text/plain`,`${o}\n\n${s}`),r.clipboardData.setData(`text/html`,c.innerHTML),r.preventDefault()}));</script></body></html>

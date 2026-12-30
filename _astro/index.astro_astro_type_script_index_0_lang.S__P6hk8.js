@@ -1,0 +1,1 @@
+import{t as e}from"./page-life.D5GI13yd.js";e(e=>{let t=new URLSearchParams(location.search).get(`c`),n=t?[...document.querySelectorAll(`.pot[data-costume="${CSS.escape(t)}"], .pot[data-of="${CSS.escape(t)}"]`)]:[];n.length&&e.loaded().then(()=>e.timeout(()=>{n[0].scrollIntoView({block:`center`,behavior:`instant`}),n.forEach(e=>e.classList.add(`flash`))},200))});
